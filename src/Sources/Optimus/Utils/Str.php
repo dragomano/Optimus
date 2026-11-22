@@ -12,7 +12,7 @@
 
 namespace Bugo\Optimus\Utils;
 
-use Bugo\Compat\{IntegrationHook, Utils};
+use Bugo\Compat\{IntegrationHook, Lang, Utils};
 use Bugo\Compat\Parsers\BBCodeParser;
 use Nette\Utils\Html;
 
@@ -23,6 +23,8 @@ final class Str
 {
 	public static function teaser(string $text, int $sentencesCount = 2, int $length = 252): string
 	{
+		Lang::censorText($text);
+
 		$text = BBCodeParser::load()->parse($text);
 
 		// Replace all <br>

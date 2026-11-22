@@ -19,6 +19,7 @@ foreach (['TestAddon', 'DemoAddon'] as $addon) {
 	}
 
 	copy(__DIR__ . '/files/Addons/' . $addon . '.php', $target);
+
 	$copiedStubs[] = $target;
 }
 
@@ -40,22 +41,22 @@ uses()->beforeEach(function () {
 	Lang::setTxt('search', 'Search');
 	Lang::setTxt('remove', 'Remove');
 
-	Config::$boardurl = 'https://example.com';
+	Config::$boardurl  = 'https://example.com';
 	Config::$scripturl = Config::$boardurl . '/index.php';
 	Config::$sourcedir = __DIR__ . '/files';
 
 	Theme::$current->settings['default_images_url'] = '';
-	Theme::$current->settings['theme_id'] = 'foo_bar';
-	Theme::$current->settings['theme_url'] = '';
-	Theme::$current->settings['default_theme_dir'] = dirname(__DIR__) . '/src/Themes/default';
+	Theme::$current->settings['theme_id']           = 'foo_bar';
+	Theme::$current->settings['theme_url']          = '';
+	Theme::$current->settings['default_theme_dir']  = dirname(__DIR__) . '/src/Themes/default';
 
-	Utils::$context['forum_name'] = 'Test Forum';
+	Utils::$context['forum_name']      = 'Test Forum';
 	Utils::$context['admin_menu_name'] = 'admin';
-	Utils::$context['right_to_left'] = false;
+	Utils::$context['right_to_left']   = false;
 
-	Utils::$smcFunc['substr'] = fn($string, $offset, $length) => substr($string, $offset, $length);
-	Utils::$smcFunc['strlen'] = fn($string) => strlen($string);
-	Utils::$smcFunc['htmltrim'] = fn($string) => trim($string);
+	Utils::$smcFunc['substr']           = fn($string, $offset, $length) => substr($string, $offset, $length);
+	Utils::$smcFunc['strlen']           = fn($string) => strlen($string);
+	Utils::$smcFunc['htmltrim']         = fn($string) => trim($string);
 	Utils::$smcFunc['htmlspecialchars'] = fn($string, $flags) => htmlspecialchars($string, $flags);
 
 	loadLanguage('Optimus/Optimus');
@@ -154,11 +155,21 @@ if (! function_exists('cache_get_data')) {
 	{
 		global $cacheGetDataReturn;
 
-		if ($key == 'optimus_search_terms') return null;
-		if ($key == 'optimus_topic_keywords') return null;
-		if ($key == 'optimus_all_keywords') return null;
+		if ($key == 'optimus_search_terms') {
+			return null;
+		}
 
-		if (array_key_exists($key, (array) $cacheGetDataReturn)) return $cacheGetDataReturn[$key];
+		if ($key == 'optimus_topic_keywords') {
+			return null;
+		}
+
+		if ($key == 'optimus_all_keywords') {
+			return null;
+		}
+
+		if (array_key_exists($key, (array) $cacheGetDataReturn)) {
+			return $cacheGetDataReturn[$key];
+		}
 
 		return [];
 	}
@@ -179,6 +190,22 @@ if (! function_exists('clean_cache')) {
 if (! function_exists('updateSettings')) {
 	function updateSettings(array $settings): void
 	{
+	}
+}
+
+if (! function_exists('censorText')) {
+	function censorText(string &$text, bool $force = false): string
+	{
+		$censor_vulgar = Config::$modSettings['censor_vulgar'] ?? '';
+		$censor_proper = Config::$modSettings['censor_proper'] ?? '';
+
+		if (empty($censor_vulgar) || trim($text) === '') {
+			return $text;
+		}
+
+		$text = str_replace(explode("\n", $censor_vulgar), explode("\n", $censor_proper), $text);
+
+		return $text;
 	}
 }
 

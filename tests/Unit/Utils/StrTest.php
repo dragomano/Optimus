@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Bugo\Compat\Config;
 use Bugo\Optimus\Utils\Str;
 
 it('checks teaser with br and spaces', function () {
@@ -38,6 +39,15 @@ it('checks teaser with multiple sentences', function () {
 
 it('checks teaser with empty string', function () {
 	expect(Str::teaser(''))->toBe('');
+});
+
+it('checks teaser with censoring', function () {
+	Config::$modSettings['censor_vulgar'] = 'badword';
+	Config::$modSettings['censor_proper'] = 'goodword';
+
+	expect(Str::teaser('foo badword bar'))->toBe('foo goodword bar');
+
+	unset(Config::$modSettings['censor_vulgar'], Config::$modSettings['censor_proper']);
 });
 
 it('creates html element', function () {

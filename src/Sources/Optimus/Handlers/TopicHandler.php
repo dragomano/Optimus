@@ -296,7 +296,11 @@ final class TopicHandler
 		if (empty(Utils::$context['topicinfo']['optimus_description']))
 			return;
 
-		Utils::$context['meta_description'] = Utils::$context['topicinfo']['optimus_description'];
+		$description = Utils::$context['topicinfo']['optimus_description'];
+
+		Lang::censorText($description);
+
+		Utils::$context['meta_description'] = $description;
 	}
 
 	private function modifyDescription(int $topic): void

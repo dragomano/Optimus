@@ -255,6 +255,22 @@ test('menuButtons method with empty topic_first_message', function () {
 	expect(Utils::$context['meta_description'])->toBe('some desc');
 });
 
+test('menuButtons method censors optimus_description', function () {
+	Config::$modSettings['optimus_topic_description'] = true;
+	Config::$modSettings['censor_vulgar'] = 'badword';
+	Config::$modSettings['censor_proper'] = 'goodword';
+
+	Utils::$context['first_message'] = 1;
+	Utils::$context['topicinfo']['topic_first_message'] = '';
+	Utils::$context['topicinfo']['optimus_description'] = 'foo badword bar';
+
+	$this->handler->menuButtons();
+
+	expect(Utils::$context['meta_description'])->toBe('foo goodword bar');
+
+	unset(Config::$modSettings['censor_vulgar'], Config::$modSettings['censor_proper']);
+});
+
 test('menuButtons method with empty optimus_description', function () {
 	Config::$modSettings['optimus_topic_description'] = true;
 
@@ -460,7 +476,7 @@ test('modifyDescription method when cannot change description', function () {
 
 test('canChangeDescription method when user started is not set', function () {
 	Config::$modSettings['optimus_allow_change_topic_desc'] = true;
-	
+
 	// Unset user started to test the initialization
 	unset(Utils::$context['user']['started']);
 
