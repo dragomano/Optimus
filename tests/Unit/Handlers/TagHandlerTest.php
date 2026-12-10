@@ -117,6 +117,23 @@ afterEach(function () {
 	Db::$db = new FuncMapper();
 });
 
+test('formats HTML entities in keywords for display', function (string $stored, string $text, ?string $html = null) {
+	expect(TagHandler::formatKeywordForDisplay($stored, false))->toBe($text)
+		->and(TagHandler::formatKeywordForDisplay($stored))->toBe($html ?? $text);
+})->with([
+	'escaped apostrophe entity'        => ['POV - you\\&#39;re French', "POV - you're French"],
+	'escaped padded apostrophe entity' => ['you\\&#039;re', "you're"],
+	'apostrophe entity'                => ['you&#39;re', "you're"],
+	'padded apostrophe entity'         => ['you&#039;re', "you're"],
+	'literal apostrophe'               => ["you're", "you're"],
+	'escaped quotes and ampersand'     => ['\\&quot;A\\&amp;B\\&quot;', '"A&B"', '"A&amp;B"'],
+	'hexadecimal and decimal entities' => ['\\&#xA9; &#169;', "\u{00A9} \u{00A9}"],
+	'HTML5 named entity'               => ['\\&euro;', "\u{20AC}"],
+	'angle brackets as text'           => ['\\&lt;em\\&gt;', '<em>', '&lt;em&gt;'],
+	'unknown entity and path'          => ['C:\\tags \\&unknown;', 'C:\\tags \\&unknown;', 'C:\\tags \\&amp;unknown;'],
+	'one layer of escaping'            => ['\\&amp;quot;', '&quot;', '&amp;quot;'],
+]);
+
 describe('actions method', function () {
 	it('checks basic usage', function () {
 		Config::$modSettings['optimus_allow_change_topic_keywords'] = true;
@@ -261,6 +278,22 @@ describe('messageindexButtons method', function () {
 });
 
 describe('prepareDisplayContext method', function () {
+	it('renders decoded keywords as text without replacing stored names', function () {
+		Config::$modSettings['optimus_show_keywords_block'] = true;
+		Utils::$context['start'] = 0;
+		$stored = '\\&lt;em\\&gt;\\&quot;French\\&quot;';
+		Utils::$context['optimus_keywords'] = [1 => $stored];
+
+		ob_start();
+		$this->handler->prepareDisplayContext(['counter' => 0]);
+		$html = ob_get_clean();
+		$keywords = Utils::$context['optimus_keywords'];
+		unset(Utils::$context['optimus_keywords']);
+
+		expect($html)->toContain('&lt;em&gt;"French"</a>')
+			->and($keywords)->toBe([1 => $stored]);
+	});
+
 	it('checks case with disabled setting', function () {
 		Config::$modSettings['optimus_show_keywords_block'] = false;
 		Config::$modSettings['optimus_use_color_tags'] = true;

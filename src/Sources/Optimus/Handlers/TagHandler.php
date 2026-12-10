@@ -89,6 +89,24 @@ final class TagHandler
 		$actions['keywords'] = [false, $this->showTheSame(...)];
 	}
 
+	/**
+	 * Format a stored keyword for HTML text content, or return plain text for an escaping renderer.
+	 */
+	public static function formatKeywordForDisplay(string $keyword, bool $escapeHtml = true): string
+	{
+		$text = preg_replace_callback(
+			'~\\\\?(&(?:[a-z][a-z0-9]*|#[0-9]+|#x[0-9a-f]+);)~i',
+			static function (array $match): string {
+				$decoded = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+				return $decoded === $match[1] ? $match[0] : $decoded;
+			},
+			$keyword
+		) ?? $keyword;
+
+		return $escapeHtml ? htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8') : $text;
+	}
+
 	public function parseRoute(): void
 	{
 		QueryString::$route_parsers['keywords'] = Keywords::class;
@@ -173,7 +191,7 @@ final class TagHandler
 				$link  = Config::$scripturl . '?action=keywords;id=' . $id;
 				$style = ' style="' . $this->getRandomColor($key) . '"';
 
-				$data['first_post']['link'] .= ' ' . Str::html('a', $key)
+				$data['first_post']['link'] .= ' ' . Str::html('a', self::formatKeywordForDisplay($key, false))
 					->class('optimus_keywords amt')
 					->href($link)
 					->setAttribute('style', $style);
@@ -199,7 +217,7 @@ final class TagHandler
 				$href  = Config::$scripturl . '?action=keywords;id=' . $id;
 				$style = 'margin-right: 2px;' . $this->getRandomColor($keyword);
 
-				$link = Str::html('a', $keyword)
+				$link = Str::html('a', self::formatKeywordForDisplay($keyword, false))
 					->class($class)
 					->href($href)
 					->setAttribute('style', $style);
@@ -286,7 +304,7 @@ final class TagHandler
 			return;
 		}
 
-		$keywordName = $this->getNameById(Utils::$context['optimus_keyword_id']);
+		$keywordName = self::formatKeywordForDisplay($this->getNameById(Utils::$context['optimus_keyword_id']));
 
 		Utils::$context['page_title']    = sprintf(Lang::getTxt('optimus_topics_with_keyword', file: 'Optimus/Optimus'), $keywordName);
 		Utils::$context['canonical_url'] = Config::$scripturl . '?action=keywords;id=' . Utils::$context['optimus_keyword_id'];
@@ -523,7 +541,7 @@ final class TagHandler
 			$link = Config::$scripturl . '?action=keywords;id=' . $row['id'];
 
 			$keywords[] = [
-				'keyword'   => Str::html('a', $row['name'])->href($link),
+				'keyword'   => Str::html('a', self::formatKeywordForDisplay($row['name'], false))->href($link),
 				'frequency' => $row['frequency'],
 			];
 		}
@@ -682,7 +700,9 @@ final class TagHandler
 		$data = $values = [];
 		foreach ($this->getAllKeywords() as $id => $name) {
 			$data[] = [
-				'label' => $name,
+				'label' => htmlspecialchars(
+					self::formatKeywordForDisplay($name, false), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
+				),
 				'value' => 'key_' . $id,
 			];
 
