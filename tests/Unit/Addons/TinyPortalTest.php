@@ -12,7 +12,11 @@ use Tests\TestDbMapper;
 beforeEach(function () {
 	$GLOBALS['test_integration_hooks'] = [];
 
+	unset($_GET['page']);
+
 	Utils::$context = [];
+
+	Theme::$current->settings['og_image'] = null;
 });
 
 afterEach(function () {
@@ -91,6 +95,49 @@ test('prepareArticleMeta fills the article meta tags', function () {
 		->and(Utils::$context['optimus_og_type']['article']['published_time'])
 		->toBe(date('Y-m-d\TH:i:s', 1767000000))
 		->and(Utils::$context['optimus_og_type']['article']['section'])->toBe('News');
+});
+
+test('prepareArticleMeta does not use PHP source code for PHP articles', function () {
+	$_GET['page'] = 1;
+
+	Utils::$context['TPortal']['article'] = [
+		'rendertype'    => 'php',
+		'subject'       => 'PHP article',
+		'body'          => '<?php echo \'secret_config\'; ?><img src="https://example.com/secret.png">',
+		'intro'         => '<?php $password = "secret_intro"; ?>',
+		'date'          => 1767000000,
+		'category_name' => 'News',
+		'shortname'     => 'php_article',
+	];
+
+	(new TinyPortal())->prepareArticleMeta();
+
+	expect(Utils::$context['meta_description'])->toBe('PHP article')
+		->not->toContain('secret')
+		->and(Theme::$current->settings['og_image'])->toBeNull()
+		->and(Utils::$context['canonical_url'])->toBe('https://example.com/index.php?page=php_article')
+		->and(Utils::$context['optimus_og_type']['article']['published_time'])
+		->toBe(date('Y-m-d\TH:i:s', 1767000000));
+});
+
+test('prepareArticleMeta keeps the image and description for HTML articles', function () {
+	$_GET['page'] = 1;
+
+	Utils::$context['TPortal']['article'] = [
+		'rendertype'    => 'html',
+		'subject'       => 'HTML article',
+		'body'          => '<p>Body text</p><img src="https://example.com/pic.png">',
+		'intro'         => '<p>Intro text</p>',
+		'date'          => 1767000000,
+		'category_name' => 'News',
+		'shortname'     => 'html_article',
+	];
+
+	(new TinyPortal())->prepareArticleMeta();
+
+	expect(Theme::$current->settings['og_image'])->toBe('https://example.com/pic.png')
+		->and(Utils::$context['meta_description'])->toBe('Intro text')
+		->and(Utils::$context['canonical_url'])->toBe('https://example.com/index.php?page=html_article');
 });
 
 test('prepareArticleMeta does nothing without the page param', function () {

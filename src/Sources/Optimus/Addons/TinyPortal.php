@@ -8,7 +8,7 @@
  * @license https://opensource.org/licenses/artistic-license-2.0 Artistic-2.0
  *
  * @category addon
- * @version 03.09.26
+ * @version 01.01.27
  */
 
 namespace Bugo\Optimus\Addons;
@@ -56,13 +56,17 @@ final class TinyPortal extends AbstractAddon
 
 		$article = Utils::$context['TPortal']['article'];
 
-		$pattern = $article['rendertype'] == 'bbc' ? '/\[img.*]([^\]\[]+)\[\/img\]/U' : '/<img(.*)src(.*)=(.*)"(.*)"/U';
+		if ($article['rendertype'] === 'php') {
+			Theme::$current->settings['og_image'] = null;
+			Utils::$context['meta_description']   = Str::teaser($article['subject'] ?? '');
+		} else {
+			$pattern        = $article['rendertype'] === 'bbc' ? '/\[img.*]([^\]\[]+)\[\/img\]/U' : '/<img(.*)src(.*)=(.*)"(.*)"/U';
+			$firstPostImage = preg_match($pattern, $article['body'], $value);
 
-		$firstPostImage = preg_match($pattern, $article['body'], $value);
+			Theme::$current->settings['og_image'] = $firstPostImage ? array_pop($value) : null;
+			Utils::$context['meta_description']   = Str::teaser($article['intro'] ?: $article['body']);
+		}
 
-		Theme::$current->settings['og_image'] = $firstPostImage ? array_pop($value) : null;
-
-		Utils::$context['meta_description'] = Str::teaser($article['intro'] ?: $article['body']);
 		Utils::$context['optimus_og_type']['article']['published_time'] = date('Y-m-d\TH:i:s', (int) $article['date']);
 		Utils::$context['optimus_og_type']['article']['section'] = $article['category_name'] ?? '';
 		Utils::$context['canonical_url'] = Config::$scripturl . '?page=' . ($article['shortname'] ?: $article['id']);
