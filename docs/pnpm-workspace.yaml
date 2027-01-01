@@ -3,6 +3,9 @@ allowBuilds:
   esbuild: true
   sharp: true
 minimumReleaseAgeExclude:
-  - astro@7.3.1
+  - astro@7.3.1 || 7.5.8
   - sass@1.104.0
   - '@astrojs/starlight@0.42.1 || 0.43.0'
+  - '@astrojs/internal-helpers@0.14.2'
+  - '@astrojs/runtime@0.1.9'
+  - '@astrojs/vite-plugin-astro@0.1.10'
