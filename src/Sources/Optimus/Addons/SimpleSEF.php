@@ -4,7 +4,7 @@
  * @package SimpleSEF (Optimus)
  * @link https://custom.simplemachines.org/mods/index.php?mod=2659
  * @author Bugo https://dragomano.ru/mods/optimus
- * @copyright 2010-2026 Bugo
+ * @copyright 2010-2027 Bugo
  * @license https://opensource.org/licenses/artistic-license-2.0 Artistic-2.0
  *
  * @category addon
@@ -59,6 +59,6 @@ final class SimpleSEF extends AbstractAddon
 		$engine = new \SimpleSEF();
 		$method = method_exists('\SimpleSEF', 'getSefUrl') ? 'getSefUrl' : 'create_sef_url';
 
-		$generator->addUrlRewriter(fn(string $url): string => $engine->$method($url));
+		$generator->addUrlRewriter(fn(string $url): string => $engine->{$method}($url));
 	}
 }

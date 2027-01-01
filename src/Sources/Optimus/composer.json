@@ -2,7 +2,7 @@
   "require": {
     "ext-xmlwriter": "*",
     "ext-zlib": "*",
-    "bugo/smf-compat": "dev-main",
+    "bugo/smf-compat": "^0.4",
     "league/event": "^3.0",
     "nette/utils": "^4.0"
   },
